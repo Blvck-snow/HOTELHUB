@@ -5,6 +5,9 @@ import { useLocale } from "next-intl";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import RevealSection from "../revealSection";
+import { gsap } from "gsap";
+import { useGSAP } from "@gsap/react";
+import { useRef } from "react";
 
 /* ═══════════════════════════════════════════════════════════
    UNSPLASH IMAGES
@@ -136,8 +139,85 @@ function SectionHeading({
 function AboutHero() {
   const t = useTranslations("about.hero");
 
+  const mainSectionRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      // 2. Initialisation de matchMedia pour gérer le responsive mobile
+      let mm = gsap.matchMedia();
+
+      // On crée une Timeline pour enchaîner les animations proprement
+      const tl = gsap.timeline();
+
+      // --- CONFIGURATION DESKTOP ---
+      mm.add("(min-width: 640px)", () => {
+        tl.from(".animate-title", {
+          opacity: 0,
+          y: 50,
+          duration: 1,
+          ease: "power3.out",
+        })
+          .from(
+            ".animate-subtitle",
+            {
+              opacity: 0,
+              y: 30,
+              duration: 0.8,
+              ease: "power3.out",
+            },
+            "-=0.4",
+          ) // Démarre 0.4s avant la fin de l'animation du titre (chevauchement fluide)
+          .from(
+            ".animate-cta",
+            {
+              opacity: 0,
+              scale: 0.9,
+              duration: 0.5,
+              ease: "back.out(1.7)",
+            },
+            "-=0.2",
+          );
+      });
+
+      // --- CONFIGURATION MOBILE ---
+      mm.add("(max-width: 639px)", () => {
+        tl.from(".animate-title", {
+          opacity: 0,
+          y: 25, // Distance réduite sur mobile
+          duration: 0.8,
+          ease: "power2.out",
+        })
+          .from(
+            ".animate-subtitle",
+            {
+              opacity: 0,
+              y: 15, // Distance réduite sur mobile
+              duration: 0.6,
+              ease: "power2.out",
+            },
+            "-=0.3",
+          )
+          .from(
+            ".animate-cta",
+            {
+              opacity: 0,
+              y: 10, // Sur mobile, un simple fade+slide est souvent plus fluide qu'un scale de bouton
+              duration: 0.4,
+              ease: "power2.out",
+            },
+            "-=0.1",
+          );
+      });
+
+      return () => mm.revert(); // Nettoyage automatique
+    },
+    { scope: mainSectionRef },
+  ); // Portée limitée à notre conteneur
+
   return (
-    <section className="relative h-[90vh] min-h-[540px] flex items-end overflow-hidden">
+    // 2. On place le ref ICI, sur la balise parent la plus haute
+    <section ref={mainSectionRef} className="relative h-[90vh] min-h-[540px] flex items-end overflow-hidden">
+      
       {/* Background */}
       <img
         src={IMG.hero}
@@ -146,33 +226,41 @@ function AboutHero() {
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/20" />
 
-      {/* Content pinned to bottom-left like RENOVA */}
-      <div
-        className="relative z-10 w-full max-w-6xl mx-auto px-6 pb-16 flex flex-col
-        sm:flex-row sm:items-end sm:justify-between gap-8"
-      >
+      {/* Content pinned to bottom-left */}
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-6 pb-16 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-8">
+        
+        {/* Left side : Badge + Title */}
         <div className="flex flex-col gap-5 max-w-2xl">
-          <SectionBadge>{t("badge")}</SectionBadge>
-          <h1
-            className="text-5xl sm:text-7xl font-black text-white leading-[1.0]"
-            style={{ fontFamily: "var(--font-playfair)" }}
-          >
-            {t("title")}{" "}
-            <span className="text-gold italic">{t("titleAccent")}</span>
-          </h1>
+          {/* On englobe le badge dans un overflow-hidden pour que l'animation y (slide) soit propre */}
+          <div className="overflow-hidden pb-1">
+            <div className="animate-badge inline-block">
+              <SectionBadge>{t("badge")}</SectionBadge>
+            </div>
+          </div>
+          
+          <div className="overflow-hidden">
+            {/* 3. On ajoute simplement animate-title à votre balise h1 */}
+            <h1
+              className="animate-title text-5xl sm:text-7xl font-black text-white leading-[1.0]"
+              style={{ fontFamily: "var(--font-playfair)" }}
+            >
+              {t("title")}{" "}
+              <span className="text-gold italic">{t("titleAccent")}</span>
+            </h1>
+          </div>
         </div>
 
-        {/* Right side subtitle like RENOVA's bottom-right text */}
-        <p className="text-white/60 text-sm leading-relaxed max-w-xs sm:text-right">
+        {/* Right side : Subtitle */}
+        {/* 4. On ajoute animate-subtitle ici */}
+        <p className="animate-subtitle text-white/60 text-sm leading-relaxed max-w-xs sm:text-right">
           {t("subtitle")}
         </p>
+        
       </div>
 
       {/* Bottom fade */}
-      <div
-        className="absolute bottom-0 left-0 right-0 h-20
-        bg-gradient-to-t from-background to-transparent pointer-events-none"
-      />
+      <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-background to-transparent pointer-events-none" />
+      
     </section>
   );
 }
