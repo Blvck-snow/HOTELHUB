@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useLocale } from "next-intl";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import RevealSection from "./revealSection";
+import RevealSection from "../revealSection";
 
 /* ═══════════════════════════════════════════════════════════
    UNSPLASH IMAGES

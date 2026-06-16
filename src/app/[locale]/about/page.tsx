@@ -1,4 +1,4 @@
-import AboutPage from "@/src/components/Aboutcomponents";
+import AboutPage from "@/src/components/landingpage/Aboutcomponents";
 import Header from "@/src/components/Header";
 import { Footer } from "@/src/components/footer";
 
