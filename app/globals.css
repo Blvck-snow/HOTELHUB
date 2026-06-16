@@ -4,6 +4,10 @@
 :root {
   --background: #ffffff;
   --blue: rgb(56, 7, 189);
+  --cyan: rgb(7, 186, 202);
+  --gold: rgb(212, 175, 55);
+  --charcoal: #1C1714;
+  --warm-gray: #2A2522;
   --foreground: #171717;
 }
 
